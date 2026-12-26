@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#0b1214">
+  <title>ASHES OF BABYLON — Tactical Command</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Ashes of Babylon home"><span class="brand-mark"><i></i><i></i><i></i></span><span>FIELD<span class="brand-light">//</span>OPS</span></a>
+      <div class="operation"><span class="live-dot"></span><span data-i18n="operation">OPERATION: DUST &amp; SIGNAL</span><span class="op-divider">/</span><span class="op-sub" data-i18n="sector">SECTOR 07 — MESOPOTAMIA</span></div>
+      <div class="top-actions">
+        <button class="icon-btn sound-btn" id="soundBtn" aria-label="Toggle sound" title="Toggle sound">◖))</button>
+        <button class="lang-btn" id="langBtn"><span>ع</span><b>العربية</b></button>
+        <button class="icon-btn" id="helpBtn" aria-label="How to play" title="How to play">?</button>
+      </div>
+    </header>
+    <section class="layout">
+      <aside class="left-panel">
+        <div class="panel-heading"><span class="eyebrow" data-i18n="command">COMMAND</span><span class="status-chip"><span class="live-dot"></span><span data-i18n="connected">CONNECTED</span></span></div>
+        <div class="commander-row">
+          <div class="commander-avatar"><span>◈</span><i>●</i></div>
+          <div><div class="commander-name" data-i18n="commanderName">MAJOR LAYLA H.</div><div class="commander-role" data-i18n="commanderRole">TASK FORCE EUPHRATES</div></div>
+          <span class="rank">LVL 04</span>
+        </div>
+        <div class="resource-grid">
+          <div class="resource"><span class="resource-icon supply-icon">▰</span><div><small data-i18n="supplies">SUPPLIES</small><strong id="supplies">06</strong></div><span class="resource-delta" id="supplyDelta">+1 / turn</span></div>
+          <div class="resource"><span class="resource-icon intel-icon">⌁</span><div><small data-i18n="signal">SIGNAL</small><strong id="signal">02</strong></div><span class="resource-delta" data-i18n="pulseReady">PULSE READY</span></div>
+        </div>
+        <div class="section-title"><span data-i18n="objectives">MISSION OBJECTIVES</span><span class="counter" id="objectiveCount">0 / 3</span></div>
+        <div class="objectives" id="objectives"></div>
+        <div class="section-title unit-title"><span data-i18n="squad">YOUR SQUAD</span><span class="counter" id="unitCount">03 UNITS</span></div>
+        <div class="squad-list" id="squadList"></div>
+        <div class="briefing"><span class="briefing-icon">✳</span><div><b data-i18n="fieldNote">FIELD NOTE</b><p data-i18n="briefing">A dust front is moving in. Secure the relay towers to restore supply, then breach the hostile command post.</p></div></div>
+        <div class="sidebar-footer"><span>GPS <b>33°18' N 44°24' E</b></span><span class="secure"><i></i><span data-i18n="secureLink">SECURE LINK</span></span></div>
+      </aside>
+      <section class="battlefield-wrap">
+        <div class="battlefield-header">
+          <div><div class="map-kicker"><span class="map-pin">◎</span><span data-i18n="mapName">AL-KARADA INDUSTRIAL DISTRICT</span></div><div class="map-coord">TIGRIS RIVER BASIN <span>·</span> GRID 44Q NK 3821</div></div>
+          <div class="turn-box"><span data-i18n="turn">TURN</span><b id="turnNumber">01</b><span class="turn-divider"></span><span class="weather-icon">☼</span><span id="weatherLabel" data-i18n="clearSkies">CLEAR SKIES</span></div>
+        </div>
+        <div class="map-viewport" id="mapViewport">
+          <canvas id="gameCanvas" aria-label="Isometric tactical battlefield"></canvas>
+          <div class="map-grain"></div>
+          <div class="map-coordinate coord-nw">33°18' N<br>44°24' E</div><div class="map-coordinate coord-se">NK 3821</div>
+          <div class="map-legend"><span><i class="legend-dot ally"></i><span data-i18n="friendly">FRIENDLY</span></span><span><i class="legend-dot enemy"></i><span data-i18n="hostile">HOSTILE</span></span><span><i class="legend-dot objective"></i><span data-i18n="objective">OBJECTIVE</span></span></div>
+          <div class="toast" id="toast"></div>
+          <div class="mission-overlay hidden" id="missionOverlay"><div class="mission-card"><div class="mission-stamp" id="missionStamp">MISSION COMPLETE</div><div class="mission-title" id="missionTitle">SECTOR SECURED</div><p id="missionCopy">The signal is ours. Baghdad can breathe again.</p><button id="restartBtn" class="primary-btn"><span data-i18n="playAgain">DEPLOY AGAIN</span><span>↗</span></button></div></div>
+        </div>
+        <div class="map-footer"><span><span class="scan-icon">⌗</span><span data-i18n="satellite">LIVE SATELLITE FEED</span><span class="foot-sep">/</span><span data-i18n="refresh">REFRESH 00:04</span></span><span><span class="map-scale"><i></i><i></i><i></i></span> 1 KM</span><span class="fps"><i></i> <span data-i18n="tacticalView">TACTICAL VIEW</span></span></div>
+        </div>
+        <div class="control-dock">
+          <div class="selected-unit" id="selectedInfo"><div class="selected-icon">◈</div><div><small data-i18n="selectedUnit">SELECTED UNIT</small><b data-i18n="selectUnitPrompt">SELECT A UNIT</b></div><div class="unit-health"><span></span><span></span><span></span></div></div>
+          <div class="action-buttons">
+            <button class="action-btn" id="moveBtn"><span class="action-icon move-icon">↗</span><span data-i18n="move">MOVE</span><kbd>M</kbd></button>
+            <button class="action-btn" id="attackBtn"><span class="action-icon attack-icon">⊙</span><span data-i18n="attack">ATTACK</span><kbd>A</kbd></button>
+            <button class="action-btn pulse-button" id="pulseBtn"><span class="action-icon pulse-icon">⌁</span><span data-i18n="signalPulse">SIGNAL PULSE</span><kbd>Q</kbd><span class="pulse-cost">1</span></button>
+            <button class="end-turn-btn" id="endTurnBtn"><span data-i18n="endTurn">END TURN</span><span class="end-arrow">→</span></button>
+          </div>
+        </div>
+        <div class="hint-line"><span class="hint-bulb">✦</span><span id="hintText" data-i18n="hint">Select a unit, then click a highlighted tile to move. Attack enemies within range.</span><span class="hint-key">ESC</span><span data-i18n="cancel">CANCEL</span></div>
+      </section>
+      <aside class="right-panel">
+        <div class="intel-heading"><span class="eyebrow" data-i18n="theaterIntel">THEATER INTEL</span><span class="radar-status"><i></i><span data-i18n="live">LIVE</span></span></div>
+        <div class="iraq-card"><div class="iraq-flag" aria-label="Flag of Iraq"><div class="flag-red"></div><div class="flag-white"><span>الله أكبر</span></div><div class="flag-black"></div></div><div class="iraq-label"><b data-i18n="republicIraq">REPUBLIC OF IRAQ</b><span data-i18n="baghdadGovernorate">BAGHDAD GOVERNORATE</span></div><span class="flag-pin">⌖</span></div>
+        <div class="radar-card"><div class="radar-top"><span data-i18n="threatRadar">THREAT RADAR</span><span class="radar-range">RNG 4.2 KM</span></div><div class="radar"><div class="radar-rings"><i></i><i></i><i></i></div><div class="radar-cross x"></div><div class="radar-cross y"></div><div class="radar-sweep"></div><span class="radar-blip b1"></span><span class="radar-blip b2"></span><span class="radar-blip b3"></span><span class="radar-player"></span></div><div class="radar-bottom"><span><i class="radar-friendly"></i><span data-i18n="friendly">FRIENDLY</span></span><span><i class="radar-hostile"></i><span data-i18n="hostile">HOSTILE</span></span><span id="threatCount">03 CONTACTS</span></div></div>
+        <div class="threat-row"><div class="threat-label"><span data-i18n="threatLevel">THREAT LEVEL</span><b id="threatWord" data-i18n="elevated">ELEVATED</b></div><div class="threat-meter" id="threatMeter"><i></i><i></i><i></i><i></i><i></i></div></div>
+        <div class="intel-divider"></div>
+        <div class="feed-heading"><span data-i18n="commsFeed">COMMS FEED</span><span class="feed-live"><i></i><span data-i18n="live">LIVE</span></span></div>
+        <div class="comms-feed" id="commsFeed"></div>
+        <div class="intel-spacer"></div>
+        <div class="command-note"><div class="command-note-icon">⌁</div><div><b data-i18n="newMechanic">NEW MECHANIC — SIGNAL PULSE</b><p data-i18n="mechanicText">Spend 1 signal charge to reveal hostiles hidden in the dust and disrupt them for one turn.</p></div></div>
+        <div class="intel-footer"><span>ENCRYPTION <b>AES-256</b></span><span>CHANNEL <b>07-B</b></span></div>
+      </aside>
+    </section>
+    <footer class="site-footer"><span>FIELD//OPS <span>TACTICAL SIMULATION</span></span><span><span class="footer-dot"></span><span data-i18n="trainingMode">TRAINING SIMULATION</span></span><span data-i18n="version">BUILD 2.7.04 — CLASSIFIED</span></footer>
+    <div class="modal-backdrop hidden" id="helpModal"><div class="help-card"><button class="modal-close" id="closeHelp">×</button><span class="eyebrow" data-i18n="fieldManual">FIELD MANUAL / 01</span><h2 data-i18n="howToPlay">HOW TO PLAY</h2><div class="help-step"><span>01</span><p data-i18n="helpOne">Select a squad unit. Blue tiles show movement range; red tiles are hostile positions.</p></div><div class="help-step"><span>02</span><p data-i18n="helpTwo">Move adjacent to hostiles and attack. Units get one move and one attack each turn.</p></div><div class="help-step"><span>03</span><p data-i18n="helpThree">Capture the two amber relay towers, then destroy the command post to win.</p></div><div class="help-step"><span>04</span><p data-i18n="helpFour">Dust storms conceal hostiles. Use SIGNAL PULSE (Q) to reveal and disrupt them.</p></div><button class="primary-btn" id="gotIt"><span data-i18n="understood">UNDERSTOOD</span><span>↗</span></button></div></div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
