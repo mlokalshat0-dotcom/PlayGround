@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#111613">
+  <meta name="description" content="Last Light: a touch-first mobile arcade defense game. Hold your ground, protect the road, and survive each wave.">
+  <title>Last Light — Mobile Defense</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="game" class="game-shell" aria-label="Last Light mobile game">
+    <canvas id="world" aria-label="Battlefield game area"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+    <header class="hud" id="hud" aria-live="polite">
+      <div class="brand-mark"><span class="brand-icon">✳</span><span>LAST <b>LIGHT</b><small>FIELD DEFENSE · IRAQ</small></span></div>
+      <div class="hud-readout">
+        <div class="readout"><small>WAVE</small><b id="wave">01</b></div>
+        <div class="readout objective"><small>HOSTILES</small><b id="hostiles">08</b></div>
+        <div class="readout score-box"><small>SCORE</small><b id="score">0000</b></div>
+      </div>
+    </header>
+    <div class="mission-line" id="mission-line"><span class="pulse-dot"></span><span>SECURE THE ROAD</span><span class="mission-divider">·</span><span id="mission-count">08 REMAINING</span></div>
+    <div class="health-row" id="health-row" aria-label="Three lives remaining"><span class="health-label">VITALS</span><span class="heart">◆</span><span class="heart">◆</span><span class="heart">◆</span></div>
+    <div class="toast" id="toast" aria-live="polite"></div>
+    <section class="controls" id="controls" aria-label="Touch controls">
+      <div class="control-hint left-hint">MOVE</div>
+      <div class="stick-zone" id="stick-zone" aria-label="Move joystick"><div class="stick-ring"><div class="stick-knob" id="stick-knob"></div></div></div>
+      <div class="control-hint right-hint">AUTO AIM</div>
+      <button class="pulse-button" id="pulse-button" aria-label="Use tactical pulse"><span>⌁</span><small id="pulse-count">02</small></button>
+      <button class="fire-button" id="fire-button" aria-label="Hold to fire"><span class="fire-icon">✦</span><span class="fire-word">FIRE</span></button>
+    </section>
+    <section class="screen-card" id="start-card">
+      <div class="card-kicker"><span class="kicker-line"></span> OPERATION · AL-SAFRA <span class="kicker-line"></span></div>
+      <h1>HOLD<br><em>THE LINE.</em></h1>
+      <p class="intro-copy">The road is exposed. Keep moving, protect your position, and stop every hostile from breaking through.</p>
+      <div class="mission-stats"><div><span>THREAT</span><b>RISING</b></div><div><span>SUPPORT</span><b>NONE</b></div><div><span>STATUS</span><b class="status-ready">READY</b></div></div>
+      <button class="primary-button" id="start-button"><span>DEPLOY</span><span class="button-arrow">↗</span></button>
+      <div class="card-footer">MOVE WITH LEFT THUMB <span>·</span> HOLD RIGHT TO FIRE</div>
+    </section>
+    <section class="screen-card result-card hidden" id="result-card">
+      <div class="card-kicker"><span class="kicker-line"></span> AFTER ACTION <span class="kicker-line"></span></div>
+      <h1 id="result-title">ROAD<br><em>SECURED.</em></h1>
+      <p class="intro-copy" id="result-copy">The route is clear. The next wave is approaching.</p>
+      <div class="result-score"><span>MISSION SCORE</span><b id="final-score">0000</b></div>
+      <button class="primary-button" id="continue-button"><span id="continue-label">NEXT WAVE</span><span class="button-arrow">↗</span></button>
+      <div class="card-footer">STAY ALERT · THREATS INCREASE EACH WAVE</div>
+    </section>
+    <div class="landscape-note" id="landscape-note"><span>↻</span><b>TURN YOUR PHONE</b><small>Best played in portrait mode</small></div>
+    <div class="orientation-shade" id="orientation-shade"></div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
