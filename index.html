@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -13,40 +13,41 @@
     <canvas id="world" aria-label="Battlefield game area"></canvas>
     <div class="vignette" aria-hidden="true"></div>
     <header class="hud" id="hud" aria-live="polite">
-      <div class="brand-mark"><span class="brand-icon">✳</span><span>LAST <b>LIGHT</b><small>FIELD DEFENSE · IRAQ</small></span></div>
+      <div class="brand-mark"><span class="brand-icon">✳</span><span>LAST <b>LIGHT</b><small data-i18n="subTitle">FIELD DEFENSE · IRAQ</small></span></div>
+      <button class="lang-toggle" id="lang-toggle" aria-label="Switch language">EN / AR</button>
       <div class="hud-readout">
-        <div class="readout"><small>WAVE</small><b id="wave">01</b></div>
-        <div class="readout objective"><small>HOSTILES</small><b id="hostiles">08</b></div>
-        <div class="readout score-box"><small>SCORE</small><b id="score">0000</b></div>
+        <div class="readout"><small data-i18n="wave">WAVE</small><b id="wave">01</b></div>
+        <div class="readout objective"><small data-i18n="hostiles">HOSTILES</small><b id="hostiles">08</b></div>
+        <div class="readout score-box"><small data-i18n="score">SCORE</small><b id="score">0000</b></div>
       </div>
     </header>
-    <div class="mission-line" id="mission-line"><span class="pulse-dot"></span><span>SECURE THE ROAD</span><span class="mission-divider">·</span><span id="mission-count">08 REMAINING</span></div>
-    <div class="health-row" id="health-row" aria-label="Three lives remaining"><span class="health-label">VITALS</span><span class="heart">◆</span><span class="heart">◆</span><span class="heart">◆</span></div>
+    <div class="mission-line" id="mission-line"><span class="pulse-dot"></span><span data-i18n="secureTheRoad">SECURE THE ROAD</span><span class="mission-divider">·</span><b id="mission-count">08</b><small data-i18n="remaining">REMAINING</small></div>
+    <div class="health-row" id="health-row" aria-label="Three lives remaining"><span class="health-label" data-i18n="vitals">VITALS</span><span class="heart">◆</span><span class="heart">◆</span><span class="heart">◆</span></div>
     <div class="toast" id="toast" aria-live="polite"></div>
     <section class="controls" id="controls" aria-label="Touch controls">
-      <div class="control-hint left-hint">MOVE</div>
+      <div class="control-hint left-hint" data-i18n="move">MOVE</div>
       <div class="stick-zone" id="stick-zone" aria-label="Move joystick"><div class="stick-ring"><div class="stick-knob" id="stick-knob"></div></div></div>
-      <div class="control-hint right-hint">AUTO AIM</div>
+      <div class="control-hint right-hint" data-i18n="autoAim">AUTO AIM</div>
       <button class="pulse-button" id="pulse-button" aria-label="Use tactical pulse"><span>⌁</span><small id="pulse-count">02</small></button>
-      <button class="fire-button" id="fire-button" aria-label="Hold to fire"><span class="fire-icon">✦</span><span class="fire-word">FIRE</span></button>
+      <button class="fire-button" id="fire-button" aria-label="Hold to fire"><span class="fire-icon">✦</span><span class="fire-word" data-i18n="fire">FIRE</span></button>
     </section>
     <section class="screen-card" id="start-card">
-      <div class="card-kicker"><span class="kicker-line"></span> OPERATION · AL-SAFRA <span class="kicker-line"></span></div>
-      <h1>HOLD<br><em>THE LINE.</em></h1>
-      <p class="intro-copy">The road is exposed. Keep moving, protect your position, and stop every hostile from breaking through.</p>
-      <div class="mission-stats"><div><span>THREAT</span><b>RISING</b></div><div><span>SUPPORT</span><b>NONE</b></div><div><span>STATUS</span><b class="status-ready">READY</b></div></div>
-      <button class="primary-button" id="start-button"><span>DEPLOY</span><span class="button-arrow">↗</span></button>
-      <div class="card-footer">MOVE WITH LEFT THUMB <span>·</span> HOLD RIGHT TO FIRE</div>
+      <div class="card-kicker"><span class="kicker-line"></span><span data-i18n="operation">OPERATION · AL-SAFRA</span><span class="kicker-line"></span></div>
+      <h1 data-i18n-html="true" data-i18n="holdTheLine">HOLD<br><em>THE LINE.</em></h1>
+      <p class="intro-copy" data-i18n="introCopy">The road is exposed. Keep moving, protect your position, and stop every hostile from breaking through.</p>
+      <div class="mission-stats"><div><span data-i18n="threat">THREAT</span><b data-i18n="rising">RISING</b></div><div><span data-i18n="support">SUPPORT</span><b data-i18n="none">NONE</b></div><div><span data-i18n="status">STATUS</span><b class="status-ready" data-i18n="ready">READY</b></div></div>
+      <button class="primary-button" id="start-button"><span data-i18n="deploy">DEPLOY</span><span class="button-arrow">↗</span></button>
+      <div class="card-footer" data-i18n-html="true" data-i18n="controlsHint">MOVE WITH LEFT THUMB <span>·</span> HOLD RIGHT TO FIRE</div>
     </section>
     <section class="screen-card result-card hidden" id="result-card">
-      <div class="card-kicker"><span class="kicker-line"></span> AFTER ACTION <span class="kicker-line"></span></div>
+      <div class="card-kicker"><span class="kicker-line"></span><span data-i18n="afterAction">AFTER ACTION</span><span class="kicker-line"></span></div>
       <h1 id="result-title">ROAD<br><em>SECURED.</em></h1>
       <p class="intro-copy" id="result-copy">The route is clear. The next wave is approaching.</p>
-      <div class="result-score"><span>MISSION SCORE</span><b id="final-score">0000</b></div>
+      <div class="result-score"><span data-i18n="missionScore">MISSION SCORE</span><b id="final-score">0000</b></div>
       <button class="primary-button" id="continue-button"><span id="continue-label">NEXT WAVE</span><span class="button-arrow">↗</span></button>
-      <div class="card-footer">STAY ALERT · THREATS INCREASE EACH WAVE</div>
+      <div class="card-footer" data-i18n="stayAlert">STAY ALERT · THREATS INCREASE EACH WAVE</div>
     </section>
-    <div class="landscape-note" id="landscape-note"><span>↻</span><b>TURN YOUR PHONE</b><small>Best played in portrait mode</small></div>
+    <div class="landscape-note" id="landscape-note"><span>↻</span><b data-i18n="turnYourPhone">TURN YOUR PHONE</b><small data-i18n="portraitMode">Best played in portrait mode</small></div>
     <div class="orientation-shade" id="orientation-shade"></div>
   </main>
   <script src="app.js"></script>

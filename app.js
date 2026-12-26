@@ -14,6 +14,113 @@
   const enemies = [], bullets = [], particles = [], pulses = [];
   const input = { x: 0, y: 0, fire: false, keys: Object.create(null), pointer: null };
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+  const LANG = {
+    en: {
+      wave: 'WAVE',
+      hostiles: 'HOSTILES',
+      score: 'SCORE',
+      subTitle: 'FIELD DEFENSE · IRAQ',
+      secureTheRoad: 'SECURE THE ROAD',
+      remaining: 'REMAINING',
+      vitals: 'VITALS',
+      move: 'MOVE',
+      autoAim: 'AUTO AIM',
+      fire: 'FIRE',
+      operation: 'OPERATION · AL-SAFRA',
+      holdTheLine: 'HOLD<br><em>THE LINE.</em>',
+      introCopy: 'The road is exposed. Keep moving, protect your position, and stop every hostile from breaking through.',
+      threat: 'THREAT',
+      rising: 'RISING',
+      support: 'SUPPORT',
+      none: 'NONE',
+      status: 'STATUS',
+      ready: 'READY',
+      deploy: 'DEPLOY',
+      controlsHint: 'MOVE WITH LEFT THUMB <span>·</span> HOLD RIGHT TO FIRE',
+      afterAction: 'AFTER ACTION',
+      roadSecuredTitle: 'ROAD<br><em>SECURED.</em>',
+      lineBreachedTitle: 'LINE<br><em>BREACHED.</em>',
+      roadSecuredCopy: 'Wave {wave} clear. The next group is already moving.',
+      lineBreachedCopy: 'You held through wave {wave}. Take a breath, then head back in.',
+      missionScore: 'MISSION SCORE',
+      nextWave: 'NEXT WAVE',
+      redeploy: 'REDEPLOY',
+      stayAlert: 'STAY ALERT · THREATS INCREASE EACH WAVE',
+      turnYourPhone: 'TURN YOUR PHONE',
+      portraitMode: 'Best played in portrait mode',
+      toastHoldTheRoad: 'HOLD THE ROAD',
+      toastWaveInbound: 'WAVE {wave} INBOUND',
+      toastReloading: 'RELOADING',
+      toastPulseNeutralized: 'PULSE · {n} NEUTRALIZED',
+      toastPulseClear: 'PULSE · AREA CLEAR',
+      toastPositionHit: 'POSITION HIT',
+      toastRoadSecured: 'ROAD SECURED'
+    },
+    ar: {
+      wave: 'الموجة',
+      hostiles: 'الأهداف المعادية',
+      score: 'النقاط',
+      subTitle: 'دفاع ميداني · العراق',
+      secureTheRoad: 'تأمين الطريق',
+      remaining: 'متبقٍ',
+      vitals: 'العلامات الحيوية',
+      move: 'التحرك',
+      autoAim: 'التوجيه التلقائي',
+      fire: 'إطلاق النار',
+      operation: 'عملية · الصفرة',
+      holdTheLine: 'الصمود على<br><em>الخط.</em>',
+      introCopy: 'الطريق مكشوف. استمر في الحركة، وحافظ على موقعك، وأوقف كل عدو يحاول اقتحام الطريق.',
+      threat: 'التهديد',
+      rising: 'متصاعد',
+      support: 'الدعم',
+      none: 'لا شيء',
+      status: 'الحالة',
+      ready: 'جاهز',
+      deploy: 'انشر',
+      controlsHint: 'تحرك بإبهام اليسار <span>·</span> اضغط اليمين لإطلاق النار',
+      afterAction: 'بعد الإجراء',
+      roadSecuredTitle: 'الطريق مؤمن<br><em>بنجاح.</em>',
+      lineBreachedTitle: 'تم اختراق الخط<br><em>بالفشل.</em>',
+      roadSecuredCopy: 'تم تطهير الموجة {wave}. المجموعة التالية في طريقها بالفعل.',
+      lineBreachedCopy: 'صمدت خلال الموجة {wave}. خذ نفسًا، ثم عد إلى القتال.',
+      missionScore: 'نقاط المهمة',
+      nextWave: 'الموجة التالية',
+      redeploy: 'إعادة النشر',
+      stayAlert: 'ابق متيقظاً · تزداد التهديدات مع كل موجة',
+      turnYourPhone: 'قلب هاتفك',
+      portraitMode: 'يُلعب بشكل أفضل في وضع الرأسية',
+      toastHoldTheRoad: 'تمسك بالطريق',
+      toastWaveInbound: 'موجة {wave} قادمة',
+      toastReloading: 'إعادة التحميل',
+      toastPulseNeutralized: 'نبضة · تم تحييد {n}',
+      toastPulseClear: 'نبضة · المنطقة آمنة',
+      toastPositionHit: 'تم إصابة الموقع',
+      toastRoadSecured: 'الطريق مؤمن'
+    }
+  };
+  let currentLang = 'en';
+  function t(key, params) {
+    let str = (LANG[currentLang] && LANG[currentLang][key]) || (LANG.en[key]) || key;
+    if (params) {
+      Object.entries(params).forEach(([k, v]) => { str = str.replace(new RegExp('{' + k + '}', 'g'), String(v)); });
+    }
+    return str;
+  }
+  function applyLang() {
+    document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.lang = currentLang;
+    [...document.querySelectorAll('[data-i18n]')].forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      const useHtml = el.getAttribute('data-i18n-html') === 'true';
+      if (useHtml) el.innerHTML = t(key);
+      else el.textContent = t(key);
+    });
+    $('wave').textContent = String(wave).padStart(2, '0');
+    $('hostiles').textContent = String(Math.max(0, spawnLeft + enemies.length)).padStart(2, '0');
+    $('mission-count').textContent = String(Math.max(0, spawnLeft + enemies.length)).padStart(2, '0');
+    $('score').textContent = String(score).padStart(4, '0');
+    $('pulse-count').textContent = String(pulseAmmo).padStart(2, '0');
+  }
   const rand = (a, b) => a + Math.random() * (b - a);
   const roadBounds = (y) => { const spread = .18 + clamp(y, 0, 1) * .37; return [.5 - spread, .5 + spread]; };
   const debris = Array.from({ length: 26 }, (_, i) => ({
@@ -36,20 +143,20 @@
     pulseButton.classList.remove('empty');
     startCard.classList.add('hidden'); resultCard.classList.add('hidden');
     $('wave').textContent = String(wave).padStart(2, '0'); updateHud();
-    toast(wave === 1 ? 'HOLD THE ROAD' : `WAVE ${String(wave).padStart(2, '0')} INBOUND`);
+    toast(wave === 1 ? t('toastHoldTheRoad') : t('toastWaveInbound', { wave: String(wave).padStart(2, '0') }));
   }
   function showResult(won) {
     mode = won ? 'clear' : 'over'; input.fire = false; fireButton.classList.remove('pressed');
-    $('result-title').innerHTML = won ? 'ROAD<br><em>SECURED.</em>' : 'LINE<br><em>BREACHED.</em>';
-    $('result-copy').textContent = won ? `Wave ${String(wave).padStart(2, '0')} clear. The next group is already moving.` : `You held through wave ${String(wave).padStart(2, '0')}. Take a breath, then head back in.`;
+    $('result-title').innerHTML = won ? t('roadSecuredTitle') : t('lineBreachedTitle');
+    $('result-copy').textContent = won ? t('roadSecuredCopy', { wave: String(wave).padStart(2, '0') }) : t('lineBreachedCopy', { wave: String(wave).padStart(2, '0') });
     $('final-score').textContent = String(score).padStart(4, '0');
-    $('continue-label').textContent = won ? 'NEXT WAVE' : 'REDEPLOY';
+    $('continue-label').textContent = won ? t('nextWave') : t('redeploy');
     resultCard.classList.remove('hidden');
   }
   function updateHud() {
     const remaining = Math.max(0, spawnLeft + enemies.length);
     $('hostiles').textContent = String(remaining).padStart(2, '0');
-    $('mission-count').textContent = `${String(remaining).padStart(2, '0')} REMAINING`;
+    $('mission-count').textContent = String(remaining).padStart(2, '0');
     $('score').textContent = String(score).padStart(4, '0');
     hearts.forEach((heart, i) => heart.classList.toggle('lost', i >= lives));
     $('health-row').setAttribute('aria-label', `${lives} lives remaining`);
@@ -84,7 +191,7 @@
     bullets.push({ x: player.x, y: player.y - .018, vx: Math.cos(a) * 1.28 * h / w, vy: Math.sin(a) * 1.28, life: .85 });
     player.angle = Math.atan2(dy, dx); player.recoil = .1; ammo--; fireClock = .23;
     sound('shot');
-    if (ammo === 0) { reloadClock = .82; toast('RELOADING'); }
+    if (ammo === 0) { reloadClock = .82; toast(t('toastReloading')); }
   }
   function usePulse() {
     if (mode !== 'playing' || pulseAmmo <= 0) return;
@@ -99,14 +206,14 @@
         burst(e.x, e.y, '#dce993', 12); enemies.splice(i, 1); score += 100; cleared++;
       }
     }
-    toast(cleared ? `PULSE · ${cleared} NEUTRALIZED` : 'PULSE · AREA CLEAR');
+    toast(cleared ? t('toastPulseNeutralized', { n: cleared }) : t('toastPulseClear'));
     sound('pulse'); updateHud();
   }
 
   function hurt() {
     lives--; player.invuln = 1.1; updateHud(); sound('hurt');
     if (lives <= 0) { showResult(false); return; }
-    toast('POSITION HIT');
+    toast(t('toastPositionHit'));
   }
   function burst(x, y, color, count = 8) {
     for (let i = 0; i < count; i++) {
@@ -150,7 +257,7 @@
         }
         if (removed) bullets.splice(i, 1);
       }
-      if (spawnLeft === 0 && enemies.length === 0) { mode = 'between'; wavePause = 1.05; toast('ROAD SECURED'); }
+      if (spawnLeft === 0 && enemies.length === 0) { mode = 'between'; wavePause = 1.05; toast(t('toastRoadSecured')); }
     } else if (mode === 'between') {
       wavePause -= dt; if (wavePause <= 0) showResult(true);
     }
@@ -276,6 +383,12 @@
   window.addEventListener('keydown', (e) => { if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault(); input.keys[e.key] = true; if (e.key === ' ') { input.fire = true; if (mode === 'playing') shoot(); } if (e.key.toLowerCase() === 'q') usePulse(); if (e.key === 'Enter' && mode === 'ready') $('start-button').click(); });
   window.addEventListener('keyup', (e) => { input.keys[e.key] = false; if (e.key === ' ') input.fire = false; });
   window.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  applyLang();
+  $('lang-toggle').addEventListener('click', () => {
+    currentLang = currentLang === 'en' ? 'ar' : 'en';
+    applyLang();
+  });
 
   function frame(now) {
     const dt = Math.min((now - last) / 1000 || 0, .04); last = now;
