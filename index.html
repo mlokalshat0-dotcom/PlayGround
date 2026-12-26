@@ -3,31 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#111613">
-  <meta name="description" content="Last Light: a touch-first tactical mobile defense game with adaptive AI, enemy archetypes and a live AI advisor. Hold your ground, protect the road, and survive each wave.">
-  <title>Last Light — AI Tactical Defense</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161d18'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23d3e58a' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23e58c5b'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#10171c">
+  <meta name="description" content="Last Light: Bastogne — a touch-first tactical WWII defense game set in the Ardennes, December 1944. Command Sgt. Callahan's airborne squad against named German Kampfgruppen.">
+  <title>Last Light: Bastogne — Tactical Defense</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23121a20'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23b8d8e8' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23e5a267'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main id="game" class="game-shell" aria-label="Last Light mobile game">
+  <main id="game" class="game-shell" aria-label="Last Light: Bastogne mobile game">
     <canvas id="world" aria-label="Battlefield game area"></canvas>
     <div class="vignette" aria-hidden="true"></div>
     <div class="damage-flash" id="damage-flash" aria-hidden="true"></div>
     <header class="hud" id="hud" aria-live="polite">
-      <div class="brand-mark"><span class="brand-icon">✳</span><span>LAST <b>LIGHT</b><small data-i18n="subTitle">TACTICAL AI · IRAQ</small></span></div>
+      <div class="brand-mark"><span class="brand-icon">✳</span><span>LAST <b>LIGHT</b><small data-i18n="subTitle">BASTOGNE · DEC 1944</small></span></div>
       <div class="hud-readout">
         <div class="readout"><small data-i18n="wave">WAVE</small><b id="wave">01</b></div>
         <div class="readout objective"><small data-i18n="hostiles">HOSTILES</small><b id="hostiles">08</b></div>
         <div class="readout score-box"><small data-i18n="score">SCORE</small><b id="score">0000</b></div>
       </div>
     </header>
-    <div class="mission-line" id="mission-line"><span class="pulse-dot"></span><span data-i18n="secureTheRoad">SECURE THE ROAD</span><span class="mission-divider">·</span><b id="mission-count">08</b><small data-i18n="remaining">REMAINING</small></div>
+    <div class="mission-line" id="mission-line"><span class="pulse-dot"></span><span data-i18n="secureTheRoad">HOLD THE BASTOGNE ROAD</span><span class="mission-divider">·</span><b id="mission-count">08</b><small data-i18n="remaining">REMAINING</small></div>
     <div class="health-row" id="health-row" aria-label="Three lives remaining"><span class="health-label" data-i18n="vitals">VITALS</span><span class="heart">◆</span><span class="heart">◆</span><span class="heart">◆</span></div>
     <button class="lang-toggle" id="lang-toggle" aria-label="Switch language">EN / ع</button>
     <div class="advisor" id="advisor" role="status" aria-live="polite">
-      <span class="advisor-chip">AI</span>
-      <span class="advisor-copy"><small data-i18n="advisorTitle">AI ADVISOR</small><b id="advisor-text"></b></span>
+      <div class="advisor-avatar"><img id="advisor-portrait" alt=""><span>EN</span></div>
+      <span class="advisor-copy"><small id="advisor-speaker">PTE. NAVARRO · RADIO</small><b id="advisor-text"></b></span>
     </div>
     <div class="toast" id="toast" aria-live="polite"></div>
     <section class="controls" id="controls" aria-label="Touch controls">
@@ -35,13 +35,23 @@
       <div class="stick-zone" id="stick-zone" aria-label="Move joystick"><div class="stick-ring"><div class="stick-knob" id="stick-knob"></div></div></div>
       <div class="control-hint right-hint" data-i18n="autoAim">AUTO AIM</div>
       <div class="ammo-chip" id="ammo-chip"><small data-i18n="ammoLabel">AMMO</small><b id="ammo-count">12</b></div>
-      <button class="pulse-button" id="pulse-button" aria-label="Use tactical pulse"><span>⌁</span><small id="pulse-count">02</small></button>
+      <button class="pulse-button" id="pulse-button" aria-label="Deploy Hammer's demolition charge"><span>⌁</span><small id="pulse-count">02</small></button>
       <button class="fire-button" id="fire-button" aria-label="Hold to fire"><span class="fire-icon">✦</span><span class="fire-word" data-i18n="fire">FIRE</span></button>
     </section>
     <section class="screen-card" id="start-card">
-      <div class="card-kicker"><span class="kicker-line"></span><span data-i18n="operation">OPERATION · AL-SAFRA</span><span class="kicker-line"></span></div>
+      <div class="card-kicker"><span class="kicker-line"></span><span data-i18n="operation">BATTLE OF THE BULGE · ARDENNES</span><span class="kicker-line"></span></div>
+      <div class="operator-badge">
+        <div class="operator-portrait"><img id="player-portrait" alt=""><span>TC</span></div>
+        <div class="operator-meta"><small data-i18n="operatorRole">SQUAD LEADER · 101ST AIRBORNE</small><b data-i18n="operatorName">SGT. THOMAS "HAWK" CALLAHAN</b><span data-i18n="operatorNote">506TH PIR · ROADBLOCK NOVILLE</span></div>
+      </div>
       <h1 data-i18n-html="true" data-i18n="holdTheLine">HOLD<br><em>THE LINE.</em></h1>
-      <p class="intro-copy" data-i18n="introCopy">The road is exposed. Keep moving, protect your position, and stop every hostile from breaking through.</p>
+      <p class="intro-copy" data-i18n="introCopy">December 1944. German armour has broken through the Ardennes. Lead Callahan's airborne squad down the snowbound Bastogne road and stop each Kampfgruppe before it reaches the town.</p>
+      <div class="squad-strip" id="squad-strip">
+        <div class="squad-member"><img alt=""><span>TC</span><small data-i18n="squadHawk">HAWK</small></div>
+        <div class="squad-member"><img alt=""><span>EN</span><small data-i18n="squadRadio">RADIO</small></div>
+        <div class="squad-member"><img alt=""><span>SO</span><small data-i18n="squadHammer">HAMMER</small></div>
+        <div class="squad-member"><img alt=""><span>YH</span><small data-i18n="squadGhost">GHOST</small></div>
+      </div>
       <div class="mission-stats">
         <div><span data-i18n="threat">THREAT</span><b id="threat-level">MODERATE</b></div>
         <div><span data-i18n="bestLabel">BEST</span><b id="best-score">0000</b></div>
@@ -51,14 +61,15 @@
       <div class="card-footer" data-i18n-html="true" data-i18n="controlsHint">MOVE WITH LEFT THUMB <span>·</span> HOLD RIGHT TO FIRE</div>
     </section>
     <section class="screen-card result-card hidden" id="result-card">
-      <div class="card-kicker"><span class="kicker-line"></span><span data-i18n="afterAction">AFTER ACTION</span><span class="kicker-line"></span></div>
-      <h1 id="result-title">ROAD<br><em>SECURED.</em></h1>
+      <div class="card-kicker"><span class="kicker-line"></span><span data-i18n="afterAction">AFTER ACTION REPORT</span><span class="kicker-line"></span></div>
+      <div class="commander-line"><div class="commander-portrait" id="result-commander-portrait"><img alt=""><span>EV</span></div><div class="commander-meta"><small data-i18n="enemyCommander">ENEMY COMMANDER</small><b id="result-commander">HAUPTMANN ERICH VOSS</b></div></div>
+      <h1 id="result-title">ROAD<br><em>HELD.</em></h1>
       <p class="intro-copy" id="result-copy">The route is clear. The next wave is approaching.</p>
       <div class="result-score"><span data-i18n="missionScore">MISSION SCORE</span><b id="final-score">0000</b></div>
       <div class="result-intel" id="result-intel"></div>
       <button class="primary-button" id="continue-button"><span id="continue-label">NEXT WAVE</span><span class="button-arrow">↗</span></button>
       <div class="result-best-line"><span class="best-badge" id="best-mark" data-i18n="newBest">NEW BEST</span><span><span data-i18n="bestLabel">BEST</span> <b id="result-best">0000</b></span></div>
-      <div class="card-footer" data-i18n="stayAlert">STAY ALERT · THREATS ADAPT EVERY WAVE</div>
+      <div class="card-footer" data-i18n="stayAlert">THE DIRECTOR ADAPTS · NEW KAMPFGRUPPEN EVERY WAVE</div>
     </section>
     <div class="landscape-note" id="landscape-note"><span>↻</span><b data-i18n="turnYourPhone">TURN YOUR PHONE</b><small data-i18n="portraitMode">Best played in portrait mode</small></div>
     <div class="orientation-shade" id="orientation-shade"></div>
