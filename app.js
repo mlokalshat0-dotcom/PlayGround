@@ -55,19 +55,20 @@
   const WEAPON_ORDER = ['m4', 'ak', 'sniper', 'rpg', 'saw'];
 
   const DIFFICULTY = {
-    recruit: { lives: 4, speedMul: .88, skillStart: .38, spawnMul: 1.08, dmgTaken: 1 },
-    veteran: { lives: 3, speedMul: 1.0, skillStart: .50, spawnMul: 1.0,  dmgTaken: 1 },
-    hero:    { lives: 2, speedMul: 1.10, skillStart: .62, spawnMul: .92, dmgTaken: 1 }
+    recruit: { lives: 4, speedMul: .88 },
+    veteran: { lives: 3, speedMul: 1.0 },
+    hero:    { lives: 2, speedMul: 1.10 }
   };
 
   // ===========================================================================
   // Settings persistence
   // ===========================================================================
-  const SETTINGS_KEY = 'lastlight.bastogne.settings';
+  const SETTINGS_KEY = 'lastlight.alfajr.settings';
+  const LEGACY_SETTINGS_KEY = 'lastlight.bastogne.settings';
   const DEFAULT_SETTINGS = { lang: 'en', difficulty: 'veteran', weapon: 'm4', sound: true, quality: 'high' };
   let settings = Object.assign({}, DEFAULT_SETTINGS);
   try {
-    const raw = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+    const raw = JSON.parse(localStorage.getItem(SETTINGS_KEY) || localStorage.getItem(LEGACY_SETTINGS_KEY) || '{}');
     if (raw.lang === 'en' || raw.lang === 'ar') settings.lang = raw.lang;
     if (raw.difficulty in DIFFICULTY) settings.difficulty = raw.difficulty;
     if (raw.weapon in WEAPONS) settings.weapon = raw.weapon;
@@ -256,9 +257,19 @@
       }
     }
   };
+  function resolveParam(v) {
+    if (v && typeof v === 'object') {
+      if (v.cmdId) {
+        const cmd = COMMANDERS.find(c => c.id === v.cmdId) || COMMANDERS[0];
+        return commanderName(cmd);
+      }
+      if (v.weaponId) return t('w_' + v.weaponId + '_name');
+    }
+    return v;
+  }
   function t(key, params) {
     let str = (LANG[currentLang] && LANG[currentLang][key]) || LANG.en[key] || key;
-    if (params) Object.entries(params).forEach(([k, v]) => { str = str.replace(new RegExp('\\{' + k + '\\}', 'g'), String(v)); });
+    if (params) Object.entries(params).forEach(([k, v]) => { str = str.replace(new RegExp('\\{' + k + '\\}', 'g'), String(resolveParam(v))); });
     return str;
   }
   function commanderName(cmd) { return (LANG[currentLang].settingNames[cmd.id]) || cmd.en; }
@@ -663,7 +674,7 @@
     o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + dur + .03);
   }
   function sfx(name) {
-    if (!audioCtx) return;
+    if (!audioCtx || !settings.sound) return;
     switch (name) {
       case 'shot': playNoise({ dur: .09, vol: .16, freq: 2600, q: .7, type: 'bandpass', rate: 1.5 }); playTone({ freq: 210, to: 60, dur: .09, type: 'square', vol: .07 }); break;
       case 'shotHeavy': playNoise({ dur: .2, vol: .24, freq: 1500, q: .6, type: 'bandpass', rate: 1.05 }); playTone({ freq: 120, to: 38, dur: .22, type: 'sawtooth', vol: .12 }); break;
@@ -1344,7 +1355,7 @@
     joystick: { active: false, id: null, x: 0, y: 0 },
     keys: {},
     advisor: { queue: [], until: 0, active: false, cur: null, cool: {} },
-    toastUntil: 0
+    toastUntil: 0, toast: null
   };
 
   // ===========================================================================
@@ -1478,9 +1489,11 @@
     const p = G.player; let best = null, bestS = Infinity;
     for (const e of G.enemies) {
       if (e.dead) continue;
-      let s = e.z + Math.abs(e.x - p.x) * .42;
-      if (e.state === 'attack') s -= 5;
-      if (e.type === 'bomber' && e.z > -16) s -= 5;
+      // Closer threats (higher z) score lower; bombers inside the danger lane
+      // jump the queue so they are dropped before they can reach the checkpoint.
+      let s = -e.z + Math.abs(e.x - p.x) * .42;
+      if (e.state === 'attack') s -= 8;
+      if (e.type === 'bomber' && e.z > -18) s -= 30;
       if (s < bestS) { bestS = s; best = e; }
     }
     return best;
@@ -1636,7 +1649,7 @@
     if (G.lives <= 0) { showEnding(false); return; }
     if (G.lives <= 1) advisor('advLowVitals', null, { urgent: true, dur: 3.2 });
     else advisor('advBreach', null, { cooldown: 8, dur: 2.4, urgent: true });
-    showToast(t('toastPositionHit'), 1.2);
+    showToast('toastPositionHit', null, 1.2);
   }
 
   function enemyShoot(e) {
@@ -1686,7 +1699,7 @@
           e.z = e.stopZ;
           if (e.type === 'bomber') { bomberDetonate(e); if (G.mode !== 'playing') return; continue; }
           e.state = 'attack'; e.attackT = e.type === 'gunner' ? 1.15 : .8;
-          if (e.type === 'commander') advisor('advWave', { cmd: commanderName(COMMANDERS[G.wave - 1]) }, { cooldown: 14, dur: 2.4, urgent: true });
+          if (e.type === 'commander') advisor('advWave', { cmd: { cmdId: COMMANDERS[G.wave - 1].id } }, { cooldown: 14, dur: 2.4, urgent: true });
           else advisor('advBreach', null, { cooldown: 11, dur: 2.2 });
         }
       } else {
@@ -1708,7 +1721,7 @@
       let best = null, bs = Infinity;
       for (const e of G.enemies) {
         if (e.dead) continue;
-        let s = e.z + Math.abs(e.x - ax) * .3;
+        let s = -e.z + Math.abs(e.x - ax) * .3;
         if (e.type === 'heavy' || e.type === 'commander') s += a.def.key === 'ghost' ? -8 : 3;
         if (e.type === 'bomber' && a.def.key === 'hammer') s -= 10;
         if (s < bs) { bs = s; best = e; }
@@ -1773,7 +1786,7 @@
   }
   function callAirstrike() {
     if (G.mode !== 'playing' || G.paused || G.pulse <= 0) return;
-    if (!G.enemies.some(e => !e.dead)) { showToast(t('toastNoTargets'), 1.4); return; }
+    if (!G.enemies.some(e => !e.dead)) { showToast('toastNoTargets', null, 1.4); return; }
     initAudio();
     G.pulse--; updateHud();
     sfx('strike'); G.shake = Math.min(.7, G.shake + .22);
@@ -1790,8 +1803,8 @@
         kills += blastDamage(c, 4.6, 4, { ignoreArmor: true });
         if (idx === n - 1) {
           after(.4, () => {
-            if (kills > 0) showToast(t('toastStrikeNeutralized', { n: kills }), 2.2);
-            else showToast(t('toastStrikeClear'), 1.8);
+            if (kills > 0) showToast('toastStrikeNeutralized', { n: kills }, 2.2);
+            else showToast('toastStrikeClear', null, 1.8);
           });
         }
       });
@@ -1854,8 +1867,8 @@
     G.playerRig.position.set(G.player.x, 0, G.player.z);
     updateHud(); refreshThreat();
     sfx('wave');
-    showToast(t(w === CAMPAIGN_WAVES ? 'toastFinalWave' : 'toastWaveInbound', { wave: w, cmd: commanderName(G.commander) }), 2.4);
-    advisor('advWave', { cmd: commanderName(G.commander) }, { priority: true, dur: 3.6 });
+    showToast(w === CAMPAIGN_WAVES ? 'toastFinalWave' : 'toastWaveInbound', { wave: w, cmd: { cmdId: G.commander.id } }, 2.4);
+    advisor('advWave', { cmd: { cmdId: G.commander.id } }, { priority: true, dur: 3.6 });
   }
 
   function startNextWave() {
@@ -1889,7 +1902,7 @@
   function renderResultCard() {
     const cmd = G.commander; if (!cmd) return;
     $('result-title').innerHTML = t('waveClearedTitle');
-    $('result-copy').textContent = t('waveClearedCopy', { cmd: commanderName(cmd) });
+    $('result-copy').textContent = t('waveClearedCopy', { cmd: { cmdId: cmd.id } });
     $('result-commander').textContent = commanderName(cmd);
     mountPortrait($('result-commander-portrait'), cmd.id, cmd.id.slice(0, 2).toUpperCase());
     setTxt($('final-score'), pad(G.score, 4));
@@ -2010,8 +2023,9 @@
     advisorEl.classList.remove('pop'); void advisorEl.offsetWidth;
     advisorEl.classList.add('show', 'pop');
   }
-  function showToast(text, dur = 1.9) {
-    toastEl.textContent = text; toastEl.classList.add('show'); G.toastUntil = G.time + dur;
+  function showToast(key, params = null, dur = 1.9) {
+    G.toast = { key, params };
+    toastEl.textContent = t(key, params); toastEl.classList.add('show'); G.toastUntil = G.time + dur;
   }
   function tickUi() {
     pumpAdvisor();
@@ -2055,7 +2069,7 @@
     const w = WEAPONS[id];
     if (G.mode === 'playing') {
       G.ammo = w.ammo; G.reloadT = 0; G.fireCd = 0; setReloadUi(false); updateAmmoUi();
-      showToast(t('toastWeapon', { weapon: t('w_' + id + '_name') }), 1.8);
+      showToast('toastWeapon', { weapon: { weaponId: id } }, 1.8);
       sfx('reload');
     } else sfx('ui');
     syncSettingsUi(); refreshThreat();
@@ -2081,6 +2095,7 @@
     updateAmmoUi();
     refreshThreat();
     setTxt($('best-score'), pad(bestScore, 4));
+    if (G.toast && toastEl.classList.contains('show')) toastEl.textContent = t(G.toast.key, G.toast.params);
     if (G.advisor.cur) advisorTextEl.textContent = t(G.advisor.cur.key, G.advisor.cur.params);
     if (G.mode === 'result') renderResultCard();
     if (G.mode === 'ending') renderEnding();
